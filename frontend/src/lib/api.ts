@@ -1,4 +1,4 @@
-import type { Workspace, Source } from "./types";
+import type { Workspace, Source, AnalysisJob } from "./types";
 
 const API_BASE = "/api";
 
@@ -59,11 +59,18 @@ export const api = {
 
   getSourceDetails: (sourceId: string) => request<Source>(`/sources/${sourceId}`),
 
-  deleteSource: async (sourceId: string): Promise<void> => {
-    const res = await fetch(`${API_BASE}/sources/${sourceId}`, { method: "DELETE" });
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({ detail: res.statusText }));
-      throw new Error(error.detail || "Delete source failed");
-    }
+  // Analysis Jobs (Pipeline)
+  createAnalysisJob: async (workspaceId: string, sourceIds: string[]): Promise<AnalysisJob> => {
+    return request<AnalysisJob>(`/workspaces/${workspaceId}/analysis`, {
+      method: "POST",
+      body: JSON.stringify({ source_ids: sourceIds }),
+    });
   },
+
+  getAnalysisJob: (jobId: string) => request<AnalysisJob>(`/analysis/${jobId}`),
+
+  cancelAnalysisJob: (jobId: string) =>
+    request<{ job_id: string; status: string; message: string }>(`/analysis/${jobId}/cancel`, {
+      method: "POST",
+    }),
 };

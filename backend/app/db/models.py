@@ -107,12 +107,19 @@ class AnalysisJob(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False)
-    status: Mapped[str] = mapped_column(String(50), default="QUEUED")
+    status: Mapped[str] = mapped_column(String(50), default="QUEUED")  # QUEUED, RUNNING, PARTIAL_FAILURE, COMPLETED, FAILED, CANCELLED
+    current_stage: Mapped[str] = mapped_column(String(100), default="QUEUED")
+    progress_pct: Mapped[float] = mapped_column(Float, default=0.0)
     source_ids: Mapped[list[Any]] = mapped_column(JSON, default=list)
     config: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON, nullable=True)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    failed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    error_code: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     workspace: Mapped[Workspace] = relationship("Workspace", back_populates="jobs")
     stages: Mapped[list[JobStage]] = relationship("JobStage", back_populates="job", cascade="all, delete-orphan")

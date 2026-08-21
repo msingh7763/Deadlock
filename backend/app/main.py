@@ -52,7 +52,7 @@ app.add_middleware(
 # Register routers under /api prefix
 api_prefix = "/api"
 app.include_router(workspaces_router, prefix=api_prefix)
-app.include_router(sources_router)
+app.include_router(sources_router, prefix=api_prefix)
 app.include_router(uploads_router, prefix=api_prefix)
 app.include_router(jobs_router, prefix=api_prefix)
 app.include_router(evidence_router, prefix=api_prefix)

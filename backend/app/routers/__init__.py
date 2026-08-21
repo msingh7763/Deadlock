@@ -1,8 +1,8 @@
 from app.routers.workspaces import router as workspaces_router
 from app.routers.uploads import router as uploads_router
 from app.routers.sources import router as sources_router
+from app.routers.jobs import router as jobs_router
 from app.routers.stubs import (
-    jobs_router,
     evidence_router,
     graphs_router,
     mismatches_router,

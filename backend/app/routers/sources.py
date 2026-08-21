@@ -52,7 +52,7 @@ def detect_file_type(filename: str, content: bytes) -> tuple[SourceType, str]:
 
 
 @router.post(
-    "/api/workspaces/{workspace_id}/sources/upload",
+    "/workspaces/{workspace_id}/sources/upload",
     response_model=SourceRead,
     status_code=status.HTTP_201_CREATED,
 )
@@ -102,7 +102,7 @@ async def upload_source_file(
 
 
 @router.post(
-    "/api/workspaces/{workspace_id}/sources/text",
+    "/workspaces/{workspace_id}/sources/text",
     response_model=SourceRead,
     status_code=status.HTTP_201_CREATED,
 )
@@ -139,7 +139,7 @@ async def submit_pasted_text(
 
 
 @router.get(
-    "/api/workspaces/{workspace_id}/sources",
+    "/workspaces/{workspace_id}/sources",
     response_model=SourceList,
 )
 async def list_workspace_sources(
@@ -156,7 +156,7 @@ async def list_workspace_sources(
 
 
 @router.get(
-    "/api/sources/{source_id}",
+    "/sources/{source_id}",
     response_model=SourceRead,
 )
 async def get_source_details(
@@ -171,7 +171,7 @@ async def get_source_details(
 
 
 @router.delete(
-    "/api/sources/{source_id}",
+    "/sources/{source_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_source_endpoint(

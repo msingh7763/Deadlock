@@ -1,6 +1,49 @@
 export type ClaimType = 'FACT' | 'BELIEF' | 'DECISION' | 'WAITING' | 'COMMITMENT' | 'CONTRADICTION' | 'UNKNOWN';
 export type SourceType = 'AUDIO' | 'IMAGE' | 'TEXT' | 'DOCUMENT';
-export type JobStatus = 'QUEUED' | 'TRANSCRIBING' | 'ANALYZING_IMAGE' | 'EXTRACTING' | 'STORING' | 'RETRIEVING' | 'REASONING' | 'DETECTING' | 'VERIFYING' | 'COMPUTING_INTERVENTION' | 'COMPLETED' | 'PARTIAL_FAILURE' | 'FAILED';
+export type JobStatus = 'QUEUED' | 'RUNNING' | 'PARTIAL_FAILURE' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+
+export type PipelineStage = 
+  | 'QUEUED'
+  | 'PREPARING'
+  | 'VALIDATING_SOURCES'
+  | 'TRANSCRIBING'
+  | 'ANALYZING_IMAGES'
+  | 'PROCESSING_DOCUMENTS'
+  | 'EXTRACTING_CLAIMS'
+  | 'STORING_EVIDENCE'
+  | 'RETRIEVING_CONTEXT'
+  | 'RECONSTRUCTING_STATES'
+  | 'DETECTING_MISMATCHES'
+  | 'VERIFYING'
+  | 'COMPUTING_INTERVENTIONS'
+  | 'COMPLETED';
+
+export interface AnalysisJob {
+  id: string;
+  workspace_id: string;
+  status: JobStatus;
+  current_stage: PipelineStage;
+  progress_pct: number;
+  source_ids: string[];
+  config?: Record<string, unknown>;
+  started_at?: string;
+  completed_at?: string;
+  failed_at?: string;
+  error_code?: string;
+  error_message?: string;
+  retry_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SSEJobEvent {
+  job_id: string;
+  status: JobStatus;
+  current_stage: PipelineStage;
+  progress_pct: number;
+  message: string;
+  timestamp: string;
+}
 export type MismatchType = 'FALSE_BLOCKER' | 'FALSE_COMPLETION' | 'STALE_BELIEF' | 'CONTRADICTORY_EVIDENCE';
 export type VerificationStatus = 'PENDING' | 'SUPPORTED' | 'CONTRADICTED' | 'UNCERTAIN' | 'INSUFFICIENT_EVIDENCE';
 export type HumanReviewStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EDITED';

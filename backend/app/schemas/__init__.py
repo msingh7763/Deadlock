@@ -4,7 +4,7 @@ from app.schemas.evidence import EvidenceCreate, EvidenceRead, ClaimType, Source
 from app.schemas.claims import StructuredClaim, ClaimBatch
 from app.schemas.graphs import RealityGraph, BeliefGraph, StateGraphs, GraphNode, GraphEdge
 from app.schemas.mismatch import MismatchRead, InterventionRead, MismatchType, VerificationStatus, HumanReviewStatus, VerificationVerdict
-from app.schemas.jobs import JobRead, JobCreate, JobStageRead, PipelineProgress, JobStatus, StageStatus
+from app.schemas.jobs import JobRead, JobCreate, JobCreateInput, JobStageRead, PipelineProgress, JobStatus
 from app.schemas.evaluation import EvalCase, EvalResult, EvalMetrics
 
 __all__ = [

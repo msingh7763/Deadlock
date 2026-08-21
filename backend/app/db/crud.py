@@ -6,6 +6,7 @@ import uuid
 from typing import Any, Sequence
 
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
@@ -143,12 +144,15 @@ async def create_job(session: AsyncSession, workspace_id: uuid.UUID, source_ids:
     job = AnalysisJob(workspace_id=workspace_id, source_ids=source_ids, config=config, status="QUEUED")
     session.add(job)
     await session.commit()
-    await session.refresh(job)
-    return job
+    fetched = await get_job(session, job.id)
+    assert fetched is not None
+    return fetched
 
 
 async def get_job(session: AsyncSession, job_id: uuid.UUID) -> AnalysisJob | None:
-    res = await session.execute(select(AnalysisJob).where(AnalysisJob.id == job_id))
+    res = await session.execute(
+        select(AnalysisJob).options(selectinload(AnalysisJob.stages)).where(AnalysisJob.id == job_id)
+    )
     return res.scalar_one_or_none()
 
 
