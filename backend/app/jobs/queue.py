@@ -29,7 +29,7 @@ class JobQueueManager:
         """Lazy initialization of Redis connection."""
         if self._redis is None:
             try:
-                client = aioredis.from_url(self.redis_url, socket_timeout=2.0)
+                client = aioredis.from_url(self.redis_url, socket_timeout=5.0)
                 await client.ping()
                 self._redis = client
             except Exception as err:

@@ -53,8 +53,17 @@ export const api = {
   },
 
   listWorkspaceSources: async (workspaceId: string): Promise<Source[]> => {
-    const data = await request<{ sources: Source[] }>(`/workspaces/${workspaceId}/sources`);
-    return data.sources;
+    const res = await fetch(`${API_BASE}/workspaces/${workspaceId}/sources`);
+    if (!res.ok) throw new Error("Failed to list sources");
+    const data = await res.json();
+    return data.sources || [];
+  },
+
+  deleteSource: async (sourceId: string): Promise<void> => {
+    const res = await fetch(`${API_BASE}/sources/${sourceId}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) throw new Error("Failed to delete source");
   },
 
   getSourceDetails: (sourceId: string) => request<Source>(`/sources/${sourceId}`),
@@ -72,5 +81,40 @@ export const api = {
   cancelAnalysisJob: (jobId: string) =>
     request<{ job_id: string; status: string; message: string }>(`/analysis/${jobId}/cancel`, {
       method: "POST",
+    }),
+
+  // Extracted Evidence (Phase 4)
+  getWorkspaceEvidence: (workspaceId: string, jobId?: string) =>
+    request<import('./types').ExtractedEvidence[]>(
+      `/workspaces/${workspaceId}/evidence${jobId ? `?job_id=${jobId}` : ''}`
+    ),
+    
+  getSourceEvidence: (sourceId: string) => 
+    request<import('./types').ExtractedEvidence[]>(`/sources/${sourceId}/evidence`),
+
+  getWorkspaceClaims: (workspaceId: string, jobId?: string) =>
+    request<import('./types').Claim[]>(
+      `/workspaces/${workspaceId}/claims${jobId ? `?job_id=${jobId}` : ''}`
+    ),
+
+  getClaimEvidence: (claimId: string) =>
+    request<import('./types').ClaimEvidence[]>(`/claims/${claimId}/evidence`),
+
+  getWorkspaceMismatches: (workspaceId: string) =>
+    request<import('./types').Mismatch[]>(`/mismatches/workspaces/${workspaceId}`),
+
+  getReviewQueue: (workspaceId: string) =>
+    request<import('./types').Mismatch[]>(`/review/queue?workspace_id=${workspaceId}`),
+
+  getWorkspaceInterventions: (workspaceId: string) =>
+    request<import('./types').Intervention[]>(`/interventions/workspaces/${workspaceId}`),
+
+  getWorkspaceGraphs: (workspaceId: string) =>
+    request<import('./types').StateGraphs>(`/graphs/workspaces/${workspaceId}`),
+
+  reviewMismatch: (mismatchId: string, action: import('./types').ReviewAction, reviewer?: string, notes?: string) =>
+    request<{ mismatch_id: string; human_review_status: string }>(`/review/mismatches/${mismatchId}`, {
+      method: "POST",
+      body: JSON.stringify({ action, reviewer, notes }),
     }),
 };

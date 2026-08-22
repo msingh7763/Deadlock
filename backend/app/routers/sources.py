@@ -1,6 +1,7 @@
 """Router for Evidence Source Ingestion (Phase 2)."""
 
 import pathlib
+import uuid
 from uuid import UUID
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -191,3 +192,17 @@ async def delete_source_endpoint(
     # Delete record from database
     await crud.delete_source(db, source_id)
     return None
+
+from app.schemas.evidence import ExtractedEvidenceRead
+
+@router.get("/{source_id}/evidence", response_model=list[ExtractedEvidenceRead])
+async def get_source_evidence(
+    source_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all extracted evidence for a specific source."""
+    source = await crud.get_source(db, source_id)
+    if not source:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source not found")
+        
+    return await crud.get_extracted_evidence_by_source(db, source_id)

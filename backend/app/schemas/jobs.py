@@ -18,6 +18,16 @@ class JobStageRead(BaseModel):
     job_id: UUID
     stage_name: str
     status: str
+    provider_used: Optional[str] = None
+    model_used: Optional[str] = None
+    retry_count: int = 0
+    fallback_used: bool = False
+    latency_ms: Optional[float] = None
+    estimated_tokens: Optional[int] = None
+    estimated_cost_usd: Optional[float] = None
+    confidence: Optional[float] = None
+    output_summary: Optional[dict[str, Any]] = None
+    error_message: Optional[str] = None
     started_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
 

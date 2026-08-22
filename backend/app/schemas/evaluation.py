@@ -34,5 +34,13 @@ class EvalMetrics(BaseModel):
     mismatch_recall: float
     verification_accuracy: float
     fallback_recovery_rate: float
+    false_positive_rate: float = 0.0
+    unsupported_inference_rate: float = 0.0
+    provider_failure_count: int = 0
     avg_latency_ms: float
     total_cost_usd: float
+
+
+class EvaluationRun(BaseModel):
+    results: list[EvalResult]
+    metrics: EvalMetrics

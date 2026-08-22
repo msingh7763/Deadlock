@@ -1,10 +1,11 @@
 "use client";
 
-import { use, useEffect, useState, useCallback } from "react";
+import { use, useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useSSE } from "@/hooks/useSSE";
 import type { AnalysisJob, JobStatus, PipelineStage, SSEJobEvent, Source } from "@/lib/types";
+import { ExtractionResults } from "@/components/ExtractionResults";
 import {
   Activity,
   ArrowLeft,
@@ -48,8 +49,9 @@ export default function PipelinePage({
   // Active Job State
   const [activeJob, setActiveJob] = useState<AnalysisJob | null>(null);
   const [startingJob, setStartingJob] = useState(false);
+  const logEndRef = useRef<HTMLDivElement>(null);
   const [cancellingJob, setCancellingJob] = useState(false);
-  const [eventLog, setEventLog] = useState<{ message: string; timestamp: string }[]>([]);
+  const [eventLog, setEventLog] = useState<SSEJobEvent[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Load sources for workspace
@@ -62,7 +64,9 @@ export default function PipelinePage({
       setSelectedSourceIds(list.map((s) => s.id));
     } catch (err: any) {
       console.error("Failed to load sources", err);
-    } fontally: () => setLoadingSources(false);
+    } finally {
+      setLoadingSources(false);
+    }
   }, [workspaceId]);
 
   useEffect(() => {
@@ -92,10 +96,27 @@ export default function PipelinePage({
       );
       setEventLog((prev) => [
         ...prev,
-        { message: sseData.message, timestamp: sseData.timestamp },
+        sseData,
       ]);
     }
   }, [sseData]);
+
+  // Poll persisted state as a fallback when a fast job finishes before SSE connects.
+  useEffect(() => {
+    if (!activeJob || !["QUEUED", "RUNNING"].includes(activeJob.status)) return;
+
+    const refreshJob = async () => {
+      try {
+        const latestJob = await api.getAnalysisJob(activeJob.id);
+        setActiveJob(latestJob);
+      } catch (err) {
+        console.error("Failed to refresh analysis job", err);
+      }
+    };
+
+    const intervalId = window.setInterval(refreshJob, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [activeJob?.id, activeJob?.status]);
 
   // Start new Analysis Job
   const handleStartAnalysis = async () => {
@@ -110,12 +131,7 @@ export default function PipelinePage({
     try {
       const job = await api.createAnalysisJob(workspaceId, selectedSourceIds);
       setActiveJob(job);
-      setEventLog([
-        {
-          message: `AnalysisJob ${job.id} created and queued.`,
-          timestamp: new Date().toISOString(),
-        },
-      ]);
+      setEventLog([{ job_id: job.id, status: job.status, current_stage: job.current_stage, progress_pct: job.progress_pct, message: `AnalysisJob ${job.id} created and queued.`, timestamp: new Date().toISOString() } as SSEJobEvent]);
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to start analysis job.");
     } finally {
@@ -382,7 +398,7 @@ export default function PipelinePage({
                 </div>
               </div>
 
-              {/* Live SSE Event Log */}
+                            {/* Live SSE Event Log */}
               <div>
                 <h4 className="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2 flex items-center justify-between">
                   <span>Live SSE Event Stream</span>
@@ -390,21 +406,26 @@ export default function PipelinePage({
                     {eventLog.length} events received
                   </span>
                 </h4>
-                <div className="p-3 rounded-lg bg-[#0a0a0f] border border-[#1e1e2e] max-h-48 overflow-y-auto font-mono text-[11px] space-y-1.5">
+                <div className="bg-gray-900 rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-[300px] border border-gray-800 shadow-inner">
                   {eventLog.length === 0 ? (
-                    <div className="text-gray-600 text-center py-2">Listening for events...</div>
+                    <div className="text-gray-500 italic">Waiting for pipeline events...</div>
                   ) : (
-                    eventLog.map((ev, idx) => (
-                      <div key={idx} className="flex items-start gap-2 text-gray-300">
-                        <span className="text-indigo-400 shrink-0">
-                          [{new Date(ev.timestamp).toLocaleTimeString()}]
-                        </span>
-                        <span>{ev.message}</span>
+                    eventLog.map((evt, idx) => (
+                      <div key={idx} className="mb-1 text-gray-300">
+                        <span className="text-indigo-400">[{new Date(evt.timestamp).toLocaleTimeString()}]</span>{" "}
+                        <span className="text-gray-400 mr-2">{evt.current_stage}:</span>
+                        {evt.message}
                       </div>
                     ))
                   )}
+                  <div ref={logEndRef} />
                 </div>
               </div>
+
+              {/* Show Extraction Results if extraction is complete or partial failure */}
+              {(activeJob.status === "COMPLETED" || activeJob.status === "PARTIAL_FAILURE") && (
+                <ExtractionResults workspaceId={workspaceId} jobId={activeJob.id} sources={sources} />
+              )}
             </div>
           )}
         </div>
@@ -412,3 +433,7 @@ export default function PipelinePage({
     </div>
   );
 }
+
+
+
+

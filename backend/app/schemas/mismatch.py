@@ -45,6 +45,8 @@ class MismatchRead(BaseModel):
     human_review_status: HumanReviewStatus
     reality_evidence_ids: list[Any] = []
     belief_evidence_ids: list[Any] = []
+    skeptic_result: Optional[str] = None
+    skeptic_reasoning: Optional[str] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -63,7 +65,9 @@ class InterventionRead(BaseModel):
     mismatch_id: UUID
     workspace_id: UUID
     target_person: str
+    intervention_type: str = "HUMAN_REVIEW"
     information_needed: str
+    reasoning: Optional[str] = None
     supporting_evidence_summary: str
     unblocked_work: Optional[str] = None
     impact_score: float

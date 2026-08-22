@@ -82,3 +82,37 @@ class VisionOutput(BaseModel):
     entities: list[VisionEntity] = []
     source_id: Optional[str] = None
     raw_text: Optional[str] = None
+
+
+class EvidenceType(str, Enum):
+    TRANSCRIPT_SEGMENT = "TRANSCRIPT_SEGMENT"
+    VISUAL_OBSERVATION = "VISUAL_OBSERVATION"
+    TEXT_CONTENT = "TEXT_CONTENT"
+    DOCUMENT_TEXT = "DOCUMENT_TEXT"
+
+
+class ExtractedEvidenceBase(BaseModel):
+    evidence_type: EvidenceType
+    content: str
+    normalized_content: Optional[str] = None
+    metadata_json: dict[str, Any] = {}
+    confidence: Optional[float] = None
+    provider: Optional[str] = None
+    model_name: Optional[str] = None
+
+
+class ExtractedEvidenceCreate(ExtractedEvidenceBase):
+    workspace_id: UUID
+    source_id: UUID
+    job_id: Optional[UUID] = None
+
+
+class ExtractedEvidenceRead(ExtractedEvidenceBase):
+    id: UUID
+    workspace_id: UUID
+    source_id: UUID
+    job_id: Optional[UUID] = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

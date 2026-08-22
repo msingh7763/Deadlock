@@ -1,4 +1,12 @@
 from fastapi import APIRouter
+import uuid
+from typing import Sequence
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import crud
+from app.deps import get_db
+from app.schemas.mismatch import MismatchRead, InterventionRead
 
 jobs_router = APIRouter(prefix="/jobs", tags=["jobs"])
 evidence_router = APIRouter(prefix="/evidence", tags=["evidence"])
@@ -25,9 +33,17 @@ async def graphs_status():
 async def mismatches_status():
     return {"status": "Mismatches router initialized"}
 
+@mismatches_router.get("/workspaces/{workspace_id}", response_model=list[MismatchRead])
+async def list_workspace_mismatches(workspace_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> Sequence[MismatchRead]:
+    return await crud.get_mismatches_by_workspace(db, workspace_id)
+
 @interventions_router.get("/status")
 async def interventions_status():
     return {"status": "Interventions router initialized"}
+
+@interventions_router.get("/workspaces/{workspace_id}", response_model=list[InterventionRead])
+async def list_workspace_interventions(workspace_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> Sequence[InterventionRead]:
+    return await crud.get_interventions_by_workspace(db, workspace_id)
 
 @review_router.get("/status")
 async def review_status():

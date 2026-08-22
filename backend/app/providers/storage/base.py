@@ -17,6 +17,11 @@ class StorageProvider(ABC):
         pass
 
     @abstractmethod
+    async def get_bytes(self, storage_key: str) -> bytes:
+        """Read and return file bytes for a storage_key."""
+        pass
+
+    @abstractmethod
     async def get_url(self, storage_key: str) -> str:
         """Return accessible URL or path for a storage_key."""
         pass
@@ -61,6 +66,13 @@ class LocalStorageProvider(StorageProvider):
 
     async def get_url(self, storage_key: str) -> str:
         return f"/api/files/{storage_key}"
+
+    async def get_bytes(self, storage_key: str) -> bytes:
+        target_path = self._get_path(storage_key)
+        if not target_path.exists():
+            raise FileNotFoundError(f"File not found: {storage_key}")
+        with open(target_path, "rb") as f:
+            return f.read()
 
     async def delete(self, storage_key: str) -> bool:
         try:

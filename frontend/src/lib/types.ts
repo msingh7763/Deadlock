@@ -164,9 +164,61 @@ export interface GraphNode {
   evidence_ids: string[];
 }
 
+export interface StateGraphs {
+  reality: { nodes: GraphNode[]; uncertainties: string[] };
+  beliefs: { person: string; nodes: GraphNode[] }[];
+  conflicts: string[];
+  uncertainties: string[];
+}
+
 export interface GraphEdge {
   source: string;
   target: string;
   relationship: string;
   confidence: number;
+}
+
+export interface ExtractedEvidence {
+  id: string;
+  workspace_id: string;
+  source_id: string;
+  job_id: string | null;
+  evidence_type: "TRANSCRIPT_SEGMENT" | "VISUAL_OBSERVATION" | "TEXT_CONTENT" | "DOCUMENT_TEXT";
+  content: string;
+  normalized_content: string | null;
+  metadata_json: Record<string, any>;
+  confidence: number | null;
+  provider: string | null;
+  model_name: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ClaimEvidence {
+  id: string;
+  evidence_id: string;
+  support_type: "DIRECT" | "PARTIAL" | "CONTEXTUAL";
+  source_location: string;
+  evidence_quote: string;
+}
+
+export interface Claim {
+  id: string;
+  workspace_id: string;
+  claim_text: string;
+  normalized_claim_text: string;
+  subject: string;
+  predicate: string;
+  object: string;
+  qualifiers_json: Record<string, any>;
+  claim_type: string;
+  polarity: "POSITIVE" | "NEGATIVE";
+  certainty: "ASSERTED" | "LIKELY" | "POSSIBLE" | "UNCERTAIN";
+  confidence: number;
+  attribution: Record<string, any> | null;
+  extraction_status: string;
+  extraction_version: string;
+  provenance: ClaimEvidence[];
+  created_at: string;
+  updated_at: string;
 }

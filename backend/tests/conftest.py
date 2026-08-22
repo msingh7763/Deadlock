@@ -3,6 +3,7 @@
 import uuid
 from typing import AsyncGenerator
 import pytest
+import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
@@ -29,7 +30,7 @@ TestingSessionLocal = async_sessionmaker(
 )
 
 
-@pytest.fixture(autouse=True)
+@pytest_asyncio.fixture(autouse=True)
 async def prepare_database():
     """Create tables before test and drop after."""
     async with test_engine.begin() as conn:
@@ -51,7 +52,7 @@ async def override_get_db() -> AsyncGenerator[AsyncSession, None]:
 app.dependency_overrides[get_db] = override_get_db
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def client():
     """Async HTTP test client fixture."""
     async with AsyncClient(

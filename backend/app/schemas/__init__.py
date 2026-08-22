@@ -6,6 +6,8 @@ from app.schemas.graphs import RealityGraph, BeliefGraph, StateGraphs, GraphNode
 from app.schemas.mismatch import MismatchRead, InterventionRead, MismatchType, VerificationStatus, HumanReviewStatus, VerificationVerdict
 from app.schemas.jobs import JobRead, JobCreate, JobCreateInput, JobStageRead, PipelineProgress, JobStatus
 from app.schemas.evaluation import EvalCase, EvalResult, EvalMetrics
+from app.schemas.evidence import ExtractedEvidenceRead, ExtractedEvidenceCreate, EvidenceType
+from app.schemas.claim import ClaimRead, ClaimEvidenceRead, ClaimExtractionItem, ClaimType, Certainty, Polarity
 
 __all__ = [
     "WorkspaceCreate",
@@ -39,4 +41,13 @@ __all__ = [
     "EvalCase",
     "EvalResult",
     "EvalMetrics",
+    "ExtractedEvidenceRead",
+    "ExtractedEvidenceCreate",
+    "EvidenceType",
+    "ClaimRead",
+    "ClaimEvidenceRead",
+    "ClaimExtractionItem",
+    "ClaimType",
+    "Certainty",
+    "Polarity",
 ]
